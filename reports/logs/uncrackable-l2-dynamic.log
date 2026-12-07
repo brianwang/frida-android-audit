@@ -1,0 +1,26 @@
+[dynamic] root_detection/root_binary_paths: /product/bin/su -> false
+[dynamic] root_detection/root_binary_paths: /apex/com.android.runtime/bin/su -> false
+[dynamic] root_detection/root_binary_paths: /apex/com.android.art/bin/su -> false
+[dynamic] root_detection/root_binary_paths: /apex/com.android.virt/bin/su -> false
+[dynamic] root_detection/root_binary_paths: /system_ext/bin/su -> true
+[dynamic] anti_debug/is_debugger_connected: returned false
+fandraudit 0.1.0 — owasp.mstg.uncrackable2 [static + dynamic]
+sha256 4c7980ef1f6cc29508f38417c2a5b5b7721eeb4a3d7f00a0c1a08f5192fa6ddd
+
+check                        verdict        confidence  static/dynamic
+root_detection               found          high        4/5
+anti_debug                   found          high        6/1
+ssl_pinning                  not-found      high        0/0
+signature_verification       found          high        2/0
+
+3/4 protections found
+
+evidence (first 2 per check; full list in the report):
+  root_detection/root_binary_paths [static] classes.dex#strings[203]: /system/app/Superuser.apk
+  root_detection/root_binary_paths [static] classes.dex#strings[204]: /system/bin/.ext/.su
+  anti_debug/is_debugger_connected [static] classes.dex#methods[714]: Landroid/os/Debug;->isDebuggerConnected
+  anti_debug/stack_trace_inspection [static] classes.dex#methods[7510]: Ljava/lang/Throwable;->getStackTrace
+  signature_verification/package_info_signatures [static] classes.dex#methods[378]: Landroid/content/pm/PackageManager;->getPackageInfo
+  signature_verification/package_info_signatures [static] classes.dex#fields[88]: Landroid/content/pm/PackageInfo;->signatures
+wrote reports/uncrackable-l2/report.md
+wrote reports/uncrackable-l2/report.json

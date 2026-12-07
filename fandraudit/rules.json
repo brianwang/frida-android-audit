@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "root_detection",
+      "title": "Root detection",
+      "description": "Looks for checks that decide whether the device is rooted: su binaries, Superuser/Magisk package names, Build.TAGS test-keys, and process execution used to probe for su.",
+      "limitations": "String and API-reference scanning cannot see checks built from encrypted or dynamically generated strings, nor checks performed entirely in native code without recognisable strings. Conversely, a bundled library may contain such strings without the app ever calling them; the dynamic pass disambiguates when a device is available.",
+      "signals": [
+        {
+          "id": "root_binary_paths",
+          "title": "Well-known su / Superuser paths",
+          "strength": "strong",
+          "description": "The DEX or native code contains paths used by common root solutions.",
+          "match": {
+            "source": ["dex_string", "manifest_string", "resource_string", "native_string"],
+            "any": [
+              "/system/app/Superuser\\.apk",
+              "/system/bin/\\.ext/\\.su",
+              "/system/xbin/daemonsu",
+              "/system/sd/xbin/su",
+              "/system/bin/failsafe/su",
+              "/data/local/xbin/su",
+              "/data/local/bin/su",
+              "/data/local/su",
+              "/sbin/su",
+              "/su/bin/su",
+              "/dev/com\\.koushikdutta\\.superuser\\.daemon/",
+              "/system/etc/\\.has_su_daemon",
+              "/system/etc/\\.installed_su_daemon",
+              "/system/etc/init\\.d/99SuperSUDaemon"
+            ]
+          }
+        },
+        {
+          "id": "root_package_names",
+          "title": "Root manager package names",
+          "strength": "strong",
+          "description": "Package names of common root managers are referenced.",
+          "match": {
+            "source": ["dex_string", "manifest_string"],
+            "any": [
+              "^com\\.topjohnwu\\.magisk$",
+              "^eu\\.chainfire\\.supersu$",
+              "^com\\.koushikdutta\\.superuser$",
+              "^com\\.noshufou\\.android\\.su$",
+              "^com\\.thirdparty\\.superuser$",
+              "^me\\.phh\\.supersu$",
+              "^com\\.zachsparrow\\.superuser$"
+            ]
+          }
+        },
+        {
+          "id": "su_command_literal",
+          "title": "su / which su command",
+          "strength": "strong",
+          "description": "A literal su command or the which helper used to locate su.",
+          "match": {
+            "source": ["dex_string", "native_string"],
+            "any": [
+              "^su$",
+              "^/system/xbin/which$",
+              "^/system/bin/which$",
+              "^which$"
+            ]
+          }
+        },
+        {
+          "id": "named_root_detection_class",
+          "title": "Root-detection class",
+          "strength": "strong",
+          "description": "An application class is named after root detection.",
+          "match": {
+            "source": ["dex_class"],
+            "any": ["RootDetection$", "RootCheck$", "RootUtil$", "RootBeer$"]
+          }
+        },
+        {
+          "id": "build_tags_access",
+          "title": "Build.TAGS access",
+          "strength": "weak",
+          "description": "The app reads android.os.Build.TAGS.",
+          "match": {
+            "source": ["dex_field"],
+            "any": ["^Landroid/os/Build;->TAGS$"]
+          }
+        },
+        {
+          "id": "test_keys_literal",
+          "title": "test-keys literal",
+          "strength": "strong",
+          "description": "The app compares Build.TAGS against the AOSP test-keys value.",
+          "match": {
+            "source": ["dex_string", "native_string"],
+            "any": ["^test-keys$", "^ro\\.build\\.tags$", "^ro\\.debuggable$"]
+          }
+        },
+        {
+          "id": "runtime_exec_api",
+          "title": "Runtime.exec / ProcessBuilder",
+          "strength": "weak",
+          "description": "The app can spawn external processes, a common way to run su or which.",
+          "match": {
+            "source": ["dex_method"],
+            "any": [
+              "^Ljava/lang/Runtime;->exec$",
+              "^Ljava/lang/ProcessBuilder;->start$"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "anti_debug",
+      "title": "Anti-debugging",
+      "description": "Looks for debugger checks: Debug.isDebuggerConnected / waitingForDebugger, stack-trace inspection, TracerPid reads, ptrace, debuggable-build checks and native anti-Frida strings.",
+      "limitations": "Native checks that use direct syscalls, inline syscall stubs or encrypted strings are invisible to this scan. A hit is evidence that the capability is present, not proof that every code path reaches it. The runtime pass is deliberately not stealthy and will be visible to the target.",
+      "signals": [
+        {
+          "id": "is_debugger_connected",
+          "title": "Debug.isDebuggerConnected",
+          "strength": "strong",
+          "description": "The app asks the Android runtime whether a debugger is attached.",
+          "match": {
+            "source": ["dex_method"],
+            "any": ["^Landroid/os/Debug;->isDebuggerConnected$"]
+          }
+        },
+        {
+          "id": "waiting_for_debugger",
+          "title": "Debug.waitingForDebugger",
+          "strength": "strong",
+          "description": "The app waits for or checks a pending debugger.",
+          "match": {
+            "source": ["dex_method"],
+            "any": ["^Landroid/os/Debug;->waitingForDebugger$"]
+          }
+        },
+        {
+          "id": "stack_trace_inspection",
+          "title": "Stack-trace inspection",
+          "strength": "strong",
+          "description": "The app inspects its own call stack, a common way to spot Frida or debugger frames.",
+          "match": {
+            "source": ["dex_method"],
+            "any": [
+              "^Ljava/lang/Thread;->getStackTrace$",
+              "^Ljava/lang/Throwable;->getStackTrace$",
+              "^Ljava/lang/Thread;->getAllStackTraces$"
+            ]
+          }
+        },
+        {
+          "id": "tracer_pid",
+          "title": "TracerPid / proc status",
+          "strength": "strong",
+          "description": "The app reads TracerPid or /proc/<pid>/status.",
+          "match": {
+            "source": ["dex_string", "native_string"],
+            "any": ["^TracerPid$", "^/proc/self/status$", "^/proc/[0-9]+/status$"]
+          }
+        },
+        {
+          "id": "native_ptrace",
+          "title": "Native ptrace",
+          "strength": "strong",
+          "description": "A bundled native library references ptrace.",
+          "match": {
+            "source": ["native_string"],
+            "any": ["^ptrace$"]
+          }
+        },
+        {
+          "id": "dex_ptrace_reference",
+          "title": "ptrace reference in DEX",
+          "strength": "weak",
+          "description": "The DEX mentions ptrace; may be a JNI declaration or an unrelated string.",
+          "match": {
+            "source": ["dex_string"],
+            "any": ["^ptrace$"]
+          }
+        },
+        {
+          "id": "anti_frida_native",
+          "title": "Native Frida/ instrumentation detection",
+          "strength": "strong",
+          "description": "A native library references Frida or scans /proc/self/maps.",
+          "match": {
+            "source": ["native_string"],
+            "any": ["frida", "gum-js-loop", "gadget", "^/proc/self/maps$"]
+          }
+        },
+        {
+          "id": "debuggable_check",
+          "title": "Debuggable-build check",
+          "strength": "strong",
+          "description": "The app refuses to run when it is a debuggable build.",
+          "match": {
+            "source": ["dex_string"],
+            "any": ["^App is debuggable!?$"]
+          }
+        },
+        {
+          "id": "application_info_flags",
+          "title": "ApplicationInfo.flags read",
+          "strength": "weak",
+          "description": "The app reads the application flags, which carry FLAG_DEBUGGABLE.",
+          "match": {
+            "source": ["dex_field"],
+            "any": ["^Landroid/content/pm/ApplicationInfo;->flags$"]
+          }
+        },
+        {
+          "id": "debugger_detected_literal",
+          "title": "\"Debugger detected\" message",
+          "strength": "strong",
+          "description": "A user-facing string confirms a debugger-detection path.",
+          "match": {
+            "source": ["dex_string"],
+            "any": ["^Debugger detected!?$"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ssl_pinning",
+      "title": "SSL pinning / certificate trust hardening",
+      "description": "Looks for OkHttp CertificatePinner, custom X509TrustManager implementations, checkServerTrusted hooks and a network security config with pins.",
+      "limitations": "Pinning can live in native code, in a vendor SDK with obfuscated names, or behind a server-delivered config; those are not visible here. The presence of a pinning library is capability evidence, not proof that a particular connection is pinned.",
+      "signals": [
+        {
+          "id": "okhttp_certificate_pinner",
+          "title": "OkHttp CertificatePinner",
+          "strength": "strong",
+          "description": "OkHttp's CertificatePinner class or one of its methods is referenced.",
+          "match": {
+            "source": ["dex_type", "dex_method"],
+            "any": ["^Lokhttp3/CertificatePinner;$", "^Lokhttp3/CertificatePinner;->"]
+          }
+        },
+        {
+          "id": "certificate_pin_literal",
+          "title": "sha256/ pin literal",
+          "strength": "strong",
+          "description": "A certificate pin literal is embedded in the DEX.",
+          "match": {
+            "source": ["dex_string"],
+            "any": ["sha256/[A-Za-z0-9+/]{16,}={0,2}"]
+          }
+        },
+        {
+          "id": "custom_trust_manager",
+          "title": "Custom X509TrustManager",
+          "strength": "strong",
+          "description": "An app class directly implements javax.net.ssl.X509TrustManager.",
+          "match": {
+            "source": ["class_implements"],
+            "any": ["^Ljavax/net/ssl/X509TrustManager;$"]
+          }
+        },
+        {
+          "id": "check_server_trusted",
+          "title": "checkServerTrusted override",
+          "strength": "strong",
+          "description": "checkServerTrusted is implemented or invoked, where custom pinning usually lives.",
+          "match": {
+            "source": ["dex_method"],
+            "any": ["->checkServerTrusted$"]
+          }
+        },
+        {
+          "id": "ssl_context_init",
+          "title": "SSLContext.init",
+          "strength": "weak",
+          "description": "The app initialises an SSLContext, often paired with a custom trust manager.",
+          "match": {
+            "source": ["dex_method"],
+            "any": ["^Ljavax/net/ssl/SSLContext;->init$"]
+          }
+        },
+        {
+          "id": "hostname_verifier",
+          "title": "Custom HostnameVerifier",
+          "strength": "weak",
+          "description": "A HostnameVerifier type is referenced, another place to enforce pinning.",
+          "match": {
+            "source": ["dex_type"],
+            "any": ["^Ljavax/net/ssl/HostnameVerifier;$"]
+          }
+        },
+        {
+          "id": "x509_trust_manager_extensions",
+          "title": "X509TrustManagerExtensions",
+          "strength": "weak",
+          "description": "The app uses the Android trust-manager extension used for certificate chain validation.",
+          "match": {
+            "source": ["dex_type"],
+            "any": ["^Landroid/net/http/X509TrustManagerExtensions;$"]
+          }
+        },
+        {
+          "id": "network_security_config_file",
+          "title": "network_security_config resource",
+          "strength": "weak",
+          "description": "The APK ships a network security config, the place certificate pins and trust anchors are declared.",
+          "match": {
+            "source": ["file_name", "manifest_string"],
+            "any": ["network_security_config"]
+          }
+        },
+        {
+          "id": "network_security_config_pins",
+          "title": "Pins or trust anchors in network security config",
+          "strength": "strong",
+          "description": "A network security config declares a pin set, trust anchors or per-domain rules.",
+          "match": {
+            "source": ["resource_string"],
+            "any": ["^pin-set$", "^trust-anchors$", "^domain-config$", "^certificate$"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "signature_verification",
+      "title": "Signature verification",
+      "description": "Looks for PackageManager.getPackageInfo combined with Signature/signatures, Signature.toByteArray, certificate hashing and integrity-check classes.",
+      "limitations": "Repackaging protection may compare a native checksum (as UnCrackable L3 does) instead of the signing certificate; that is reported as an integrity-check signal but is not literally signature verification. Checks using the Play Integrity API or server-side verification are out of scope.",
+      "signals": [
+        {
+          "id": "package_info_signatures",
+          "title": "PackageInfo signatures compared",
+          "strength": "strong",
+          "description": "The app requests PackageInfo and references the Signature list, the usual shape of a signature check.",
+          "match": {
+            "source": ["dex_method", "dex_field", "dex_type", "dex_string"],
+            "all": [
+              "^Landroid/content/pm/PackageManager;->getPackageInfo$",
+              "(^Landroid/content/pm/PackageInfo;->signatures$|^Landroid/content/pm/PackageInfo;->getSignatures$|^Landroid/content/pm/Signature;$)"
+            ]
+          }
+        },
+        {
+          "id": "signature_to_byte_array",
+          "title": "Signature.toByteArray",
+          "strength": "strong",
+          "description": "The signing certificate is converted to bytes, typically for comparison or hashing.",
+          "match": {
+            "source": ["dex_method"],
+            "any": ["^Landroid/content/pm/Signature;->toByteArray$"]
+          }
+        },
+        {
+          "id": "signature_hash_comparison",
+          "title": "Certificate hash",
+          "strength": "weak",
+          "description": "MessageDigest is used alongside Signature, a common certificate-fingerprint check.",
+          "match": {
+            "source": ["dex_method", "dex_type"],
+            "all": [
+              "^Ljava/security/MessageDigest;->digest$",
+              "^Landroid/content/pm/Signature;$"
+            ]
+          }
+        },
+        {
+          "id": "named_integrity_class",
+          "title": "Integrity-check class",
+          "strength": "weak",
+          "description": "An application class is named after integrity or code checking.",
+          "match": {
+            "source": ["dex_class"],
+            "any": ["IntegrityCheck$", "SignatureCheck$", "TamperCheck$", "CodeCheck$"]
+          }
+        }
+      ]
+    }
+  ]
+}

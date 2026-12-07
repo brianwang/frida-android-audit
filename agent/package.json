@@ -1,0 +1,10 @@
+{
+  "name": "fandraudit-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frida runtime agent for fandraudit",
+  "license": "MIT",
+  "dependencies": {
+    "frida-java-bridge": "7.1.0"
+  }
+}
