@@ -1,0 +1,42 @@
+# fandraudit dynamic pre-flight
+2026-12-07T22:31:04+08:00
+
+$ adb devices -l
+List of devices attached
+<serial>         device usb:3-3.4.4 product:bluejay model:Pixel_6a device:bluejay transport_id:4
+
+
+$ adb -s <serial> shell getprop ro.build.fingerprint
+google/bluejay/bluejay:16/CP1A.260405.005/15001963:user/release-keys
+
+$ adb -s <serial> shell pm list packages | grep owasp
+package:owasp.mstg.uncrackable1
+package:owasp.mstg.uncrackable3
+package:owasp.mstg.uncrackable2
+
+$ adb -s <serial> shell 'ps -A | grep frida'
+
+$ settings get global verifier_verify_adb_installs / package_verifier_enable
+0
+0
+
+$ adb shell dumpsys window | grep mCurrentFocus
+  mCurrentFocus=Window{390270 u0 com.taobao.idlefish/com.taobao.idlefish.maincontainer.activity.MainActivity}
+  mFocusedApp=ActivityRecord{157790802 u0 com.taobao.idlefish/.maincontainer.activity.MainActivity t72}
+
+17.31.0
+-rwxr-xr-x 1 shell shell 85004584 2026-12-07 22:03 /data/local/tmp/frida-server
+17.31.0
+
+# starting frida-server 2026-12-07T22:57:13+08:00
+$ adb shell 'ps -A | grep frida'
+root         27836     1   15492936 174772 0                   0 S frida-server
+$ frida-ps -U | head
+usage: frida-ps [options]
+frida-ps: error: unrecognized arguments: -s <serial>
+  PID  Name
+-----  -------------------------------------------------------------------------------------------------
+ 4751  Camera                                                                                           
+ 6188  Chrome                                                                                           
+16303  Claude                                                                                           
+ 5742  Contacts                                                                                         

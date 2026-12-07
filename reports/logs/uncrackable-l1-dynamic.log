@@ -1,0 +1,23 @@
+[dynamic] root_detection/root_binary_paths: /product/bin/su -> false
+[dynamic] root_detection/root_binary_paths: /apex/com.android.runtime/bin/su -> false
+[dynamic] root_detection/root_binary_paths: /apex/com.android.art/bin/su -> false
+[dynamic] root_detection/root_binary_paths: /apex/com.android.virt/bin/su -> false
+[dynamic] root_detection/root_binary_paths: /system_ext/bin/su -> true
+fandraudit 0.1.0 — owasp.mstg.uncrackable1 [static + dynamic]
+sha256 1da8bf57d266109f9a07c01bf7111a1975ce01f190b9d914bcd3ae3dbef96f21
+
+check                        verdict        confidence  static/dynamic
+root_detection               found          high        4/5
+anti_debug                   found          high        2/0
+ssl_pinning                  not-found      high        0/0
+signature_verification       not-found      high        0/0
+
+2/4 protections found
+
+evidence (first 2 per check; full list in the report):
+  root_detection/root_binary_paths [static] classes.dex#strings[1]: /system/app/Superuser.apk
+  root_detection/root_binary_paths [static] classes.dex#strings[2]: /system/bin/.ext/.su
+  anti_debug/debuggable_check [static] classes.dex#strings[14]: App is debuggable!
+  anti_debug/application_info_flags [static] classes.dex#fields[0]: Landroid/content/pm/ApplicationInfo;->flags
+wrote reports/uncrackable-l1/report.md
+wrote reports/uncrackable-l1/report.json

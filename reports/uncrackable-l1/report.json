@@ -1,0 +1,626 @@
+{
+  "tool": {
+    "name": "fandraudit",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-12-07T15:01:08+00:00",
+  "mode": "static + dynamic",
+  "authorized_use": "This report was produced for an authorized security assessment of the listed application. Only run fandraudit against applications you own or have explicit written permission to test.",
+  "command": [
+    "fandraudit",
+    "--apk",
+    "/tmp/fandraudit-targets/UnCrackable-Level1.apk",
+    "--package",
+    "owasp.mstg.uncrackable1",
+    "--serial",
+    "<serial>",
+    "--dynamic",
+    "--duration",
+    "15",
+    "--verbose",
+    "--report",
+    "reports/uncrackable-l1"
+  ],
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43"
+  },
+  "ruleset_sha256": "3b5b91d1221df16635c2cb4f3f88ac7cafbc284cd1f123224f42de52a5bad37b",
+  "target": {
+    "file": "UnCrackable-Level1.apk",
+    "sha256": "1da8bf57d266109f9a07c01bf7111a1975ce01f190b9d914bcd3ae3dbef96f21",
+    "size": 66651,
+    "package": "owasp.mstg.uncrackable1",
+    "version_name": "1.0",
+    "version_code": 1,
+    "min_sdk": 19,
+    "target_sdk": 28,
+    "debuggable": null,
+    "permissions": [],
+    "activities": [
+      "sg.vantagepoint.uncrackable1.MainActivity"
+    ],
+    "native_libs": 0,
+    "errors": []
+  },
+  "summary": {
+    "root_detection": "found",
+    "anti_debug": "found",
+    "ssl_pinning": "not-found",
+    "signature_verification": "not-found"
+  },
+  "checks": [
+    {
+      "id": "root_detection",
+      "title": "Root detection",
+      "description": "Looks for checks that decide whether the device is rooted: su binaries, Superuser/Magisk package names, Build.TAGS test-keys, and process execution used to probe for su.",
+      "limitations": "String and API-reference scanning cannot see checks built from encrypted or dynamically generated strings, nor checks performed entirely in native code without recognisable strings. Conversely, a bundled library may contain such strings without the app ever calling them; the dynamic pass disambiguates when a device is available.",
+      "status": "found",
+      "confidence": "high",
+      "signals": [
+        {
+          "id": "root_binary_paths",
+          "title": "Well-known su / Superuser paths",
+          "strength": "strong",
+          "matched_patterns": [
+            "/dev/com\\.koushikdutta\\.superuser\\.daemon/",
+            "/system/app/Superuser\\.apk",
+            "/system/bin/\\.ext/\\.su",
+            "/system/etc/\\.has_su_daemon",
+            "/system/etc/\\.installed_su_daemon",
+            "/system/etc/init\\.d/99SuperSUDaemon",
+            "/system/xbin/daemonsu"
+          ],
+          "evidence": [
+            "/system/app/Superuser.apk",
+            "/system/bin/.ext/.su",
+            "/system/xbin/daemonsu"
+          ]
+        },
+        {
+          "id": "su_command_literal",
+          "title": "su / which su command",
+          "strength": "strong",
+          "matched_patterns": [
+            "^su$"
+          ],
+          "evidence": [
+            "su"
+          ]
+        },
+        {
+          "id": "test_keys_literal",
+          "title": "test-keys literal",
+          "strength": "strong",
+          "matched_patterns": [
+            "^test-keys$"
+          ],
+          "evidence": [
+            "test-keys"
+          ]
+        },
+        {
+          "id": "build_tags_access",
+          "title": "Build.TAGS access",
+          "strength": "weak",
+          "matched_patterns": [
+            "^Landroid/os/Build;->TAGS$"
+          ],
+          "evidence": [
+            "Landroid/os/Build;->TAGS"
+          ]
+        }
+      ],
+      "static": {
+        "status": "found",
+        "confidence": "high",
+        "signals": [
+          {
+            "id": "root_binary_paths",
+            "title": "Well-known su / Superuser paths",
+            "strength": "strong",
+            "matched_patterns": [
+              "/dev/com\\.koushikdutta\\.superuser\\.daemon/",
+              "/system/app/Superuser\\.apk",
+              "/system/bin/\\.ext/\\.su",
+              "/system/etc/\\.has_su_daemon",
+              "/system/etc/\\.installed_su_daemon",
+              "/system/etc/init\\.d/99SuperSUDaemon",
+              "/system/xbin/daemonsu"
+            ],
+            "evidence": [
+              "/system/app/Superuser.apk",
+              "/system/bin/.ext/.su",
+              "/system/xbin/daemonsu"
+            ]
+          },
+          {
+            "id": "su_command_literal",
+            "title": "su / which su command",
+            "strength": "strong",
+            "matched_patterns": [
+              "^su$"
+            ],
+            "evidence": [
+              "su"
+            ]
+          },
+          {
+            "id": "test_keys_literal",
+            "title": "test-keys literal",
+            "strength": "strong",
+            "matched_patterns": [
+              "^test-keys$"
+            ],
+            "evidence": [
+              "test-keys"
+            ]
+          },
+          {
+            "id": "build_tags_access",
+            "title": "Build.TAGS access",
+            "strength": "weak",
+            "matched_patterns": [
+              "^Landroid/os/Build;->TAGS$"
+            ],
+            "evidence": [
+              "Landroid/os/Build;->TAGS"
+            ]
+          }
+        ]
+      },
+      "dynamic_events": [
+        {
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "hook": "File.exists",
+          "detail": "/product/bin/su -> false",
+          "stack": [
+            "at java.io.File.exists(Native Method)",
+            "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+            "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+            "at android.app.Activity.performCreate(Activity.java:9290)",
+            "at android.app.Activity.performCreate(Activity.java:9268)",
+            "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+            "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+            "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+          ],
+          "timestamp": 1796655652.731
+        },
+        {
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "hook": "File.exists",
+          "detail": "/apex/com.android.runtime/bin/su -> false",
+          "stack": [
+            "at java.io.File.exists(Native Method)",
+            "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+            "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+            "at android.app.Activity.performCreate(Activity.java:9290)",
+            "at android.app.Activity.performCreate(Activity.java:9268)",
+            "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+            "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+            "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+          ],
+          "timestamp": 1796655652.732
+        },
+        {
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "hook": "File.exists",
+          "detail": "/apex/com.android.art/bin/su -> false",
+          "stack": [
+            "at java.io.File.exists(Native Method)",
+            "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+            "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+            "at android.app.Activity.performCreate(Activity.java:9290)",
+            "at android.app.Activity.performCreate(Activity.java:9268)",
+            "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+            "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+            "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+          ],
+          "timestamp": 1796655652.733
+        },
+        {
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "hook": "File.exists",
+          "detail": "/apex/com.android.virt/bin/su -> false",
+          "stack": [
+            "at java.io.File.exists(Native Method)",
+            "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+            "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+            "at android.app.Activity.performCreate(Activity.java:9290)",
+            "at android.app.Activity.performCreate(Activity.java:9268)",
+            "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+            "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+            "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+          ],
+          "timestamp": 1796655652.733
+        },
+        {
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "hook": "File.exists",
+          "detail": "/system_ext/bin/su -> true",
+          "stack": [
+            "at java.io.File.exists(Native Method)",
+            "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+            "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+            "at android.app.Activity.performCreate(Activity.java:9290)",
+            "at android.app.Activity.performCreate(Activity.java:9268)",
+            "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+            "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+            "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+          ],
+          "timestamp": 1796655652.733
+        }
+      ],
+      "evidence": [
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "dex_string",
+          "location": "classes.dex#strings[1]",
+          "text": "/system/app/Superuser.apk"
+        },
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "dex_string",
+          "location": "classes.dex#strings[2]",
+          "text": "/system/bin/.ext/.su"
+        },
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "dex_string",
+          "location": "classes.dex#strings[6]",
+          "text": "/system/xbin/daemonsu"
+        },
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "dex_string",
+          "location": "classes.dex#strings[0]",
+          "text": "/dev/com.koushikdutta.superuser.daemon/"
+        },
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "dex_string",
+          "location": "classes.dex#strings[3]",
+          "text": "/system/etc/.has_su_daemon"
+        },
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "dex_string",
+          "location": "classes.dex#strings[4]",
+          "text": "/system/etc/.installed_su_daemon"
+        },
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "su_command_literal",
+          "source": "dex_string",
+          "location": "classes.dex#strings[117]",
+          "text": "su"
+        },
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "build_tags_access",
+          "source": "dex_field",
+          "location": "classes.dex#fields[1]",
+          "text": "Landroid/os/Build;->TAGS"
+        },
+        {
+          "origin": "static",
+          "check": "root_detection",
+          "signal": "test_keys_literal",
+          "source": "dex_string",
+          "location": "classes.dex#strings[118]",
+          "text": "test-keys"
+        },
+        {
+          "origin": "dynamic",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "location": "File.exists",
+          "text": "/product/bin/su -> false\nat java.io.File.exists(Native Method)\nat sg.vantagepoint.a.c.a(Unknown Source:26)\nat sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)\nat android.app.Activity.performCreate(Activity.java:9290)\nat android.app.Activity.performCreate(Activity.java:9268)\nat android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)"
+        },
+        {
+          "origin": "dynamic",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "location": "File.exists",
+          "text": "/apex/com.android.runtime/bin/su -> false\nat java.io.File.exists(Native Method)\nat sg.vantagepoint.a.c.a(Unknown Source:26)\nat sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)\nat android.app.Activity.performCreate(Activity.java:9290)\nat android.app.Activity.performCreate(Activity.java:9268)\nat android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)"
+        },
+        {
+          "origin": "dynamic",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "location": "File.exists",
+          "text": "/apex/com.android.art/bin/su -> false\nat java.io.File.exists(Native Method)\nat sg.vantagepoint.a.c.a(Unknown Source:26)\nat sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)\nat android.app.Activity.performCreate(Activity.java:9290)\nat android.app.Activity.performCreate(Activity.java:9268)\nat android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)"
+        },
+        {
+          "origin": "dynamic",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "location": "File.exists",
+          "text": "/apex/com.android.virt/bin/su -> false\nat java.io.File.exists(Native Method)\nat sg.vantagepoint.a.c.a(Unknown Source:26)\nat sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)\nat android.app.Activity.performCreate(Activity.java:9290)\nat android.app.Activity.performCreate(Activity.java:9268)\nat android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)"
+        },
+        {
+          "origin": "dynamic",
+          "check": "root_detection",
+          "signal": "root_binary_paths",
+          "source": "java",
+          "location": "File.exists",
+          "text": "/system_ext/bin/su -> true\nat java.io.File.exists(Native Method)\nat sg.vantagepoint.a.c.a(Unknown Source:26)\nat sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)\nat android.app.Activity.performCreate(Activity.java:9290)\nat android.app.Activity.performCreate(Activity.java:9268)\nat android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "anti_debug",
+      "title": "Anti-debugging",
+      "description": "Looks for debugger checks: Debug.isDebuggerConnected / waitingForDebugger, stack-trace inspection, TracerPid reads, ptrace, debuggable-build checks and native anti-Frida strings.",
+      "limitations": "Native checks that use direct syscalls, inline syscall stubs or encrypted strings are invisible to this scan. A hit is evidence that the capability is present, not proof that every code path reaches it. The runtime pass is deliberately not stealthy and will be visible to the target.",
+      "status": "found",
+      "confidence": "high",
+      "signals": [
+        {
+          "id": "debuggable_check",
+          "title": "Debuggable-build check",
+          "strength": "strong",
+          "matched_patterns": [
+            "^App is debuggable!?$"
+          ],
+          "evidence": [
+            "App is debuggable!"
+          ]
+        },
+        {
+          "id": "application_info_flags",
+          "title": "ApplicationInfo.flags read",
+          "strength": "weak",
+          "matched_patterns": [
+            "^Landroid/content/pm/ApplicationInfo;->flags$"
+          ],
+          "evidence": [
+            "Landroid/content/pm/ApplicationInfo;->flags"
+          ]
+        }
+      ],
+      "static": {
+        "status": "found",
+        "confidence": "high",
+        "signals": [
+          {
+            "id": "debuggable_check",
+            "title": "Debuggable-build check",
+            "strength": "strong",
+            "matched_patterns": [
+              "^App is debuggable!?$"
+            ],
+            "evidence": [
+              "App is debuggable!"
+            ]
+          },
+          {
+            "id": "application_info_flags",
+            "title": "ApplicationInfo.flags read",
+            "strength": "weak",
+            "matched_patterns": [
+              "^Landroid/content/pm/ApplicationInfo;->flags$"
+            ],
+            "evidence": [
+              "Landroid/content/pm/ApplicationInfo;->flags"
+            ]
+          }
+        ]
+      },
+      "dynamic_events": [],
+      "evidence": [
+        {
+          "origin": "static",
+          "check": "anti_debug",
+          "signal": "debuggable_check",
+          "source": "dex_string",
+          "location": "classes.dex#strings[14]",
+          "text": "App is debuggable!"
+        },
+        {
+          "origin": "static",
+          "check": "anti_debug",
+          "signal": "application_info_flags",
+          "source": "dex_field",
+          "location": "classes.dex#fields[0]",
+          "text": "Landroid/content/pm/ApplicationInfo;->flags"
+        }
+      ],
+      "notes": [
+        "No runtime observation for this check in this session; this is not evidence that the check is absent.",
+        "Verdict rests on static evidence only; no runtime confirmation was captured."
+      ]
+    },
+    {
+      "id": "ssl_pinning",
+      "title": "SSL pinning / certificate trust hardening",
+      "description": "Looks for OkHttp CertificatePinner, custom X509TrustManager implementations, checkServerTrusted hooks and a network security config with pins.",
+      "limitations": "Pinning can live in native code, in a vendor SDK with obfuscated names, or behind a server-delivered config; those are not visible here. The presence of a pinning library is capability evidence, not proof that a particular connection is pinned.",
+      "status": "not-found",
+      "confidence": "high",
+      "signals": [],
+      "static": {
+        "status": "not-found",
+        "confidence": "high",
+        "signals": []
+      },
+      "dynamic_events": [],
+      "evidence": [],
+      "notes": [
+        "No runtime observation for this check in this session; this is not evidence that the check is absent."
+      ]
+    },
+    {
+      "id": "signature_verification",
+      "title": "Signature verification",
+      "description": "Looks for PackageManager.getPackageInfo combined with Signature/signatures, Signature.toByteArray, certificate hashing and integrity-check classes.",
+      "limitations": "Repackaging protection may compare a native checksum (as UnCrackable L3 does) instead of the signing certificate; that is reported as an integrity-check signal but is not literally signature verification. Checks using the Play Integrity API or server-side verification are out of scope.",
+      "status": "not-found",
+      "confidence": "high",
+      "signals": [],
+      "static": {
+        "status": "not-found",
+        "confidence": "high",
+        "signals": []
+      },
+      "dynamic_events": [],
+      "evidence": [],
+      "notes": [
+        "No runtime observation for this check in this session; this is not evidence that the check is absent."
+      ]
+    }
+  ],
+  "coverage": {
+    "dex_files": 1,
+    "classes": 7,
+    "methods": 55,
+    "fields": 4,
+    "native_libs": 0,
+    "resource_xml": 0,
+    "manifest": true,
+    "errors": []
+  },
+  "dynamic": {
+    "attempted": true,
+    "connected": true,
+    "package": "owasp.mstg.uncrackable1",
+    "pid": 30717,
+    "serial": "<serial>",
+    "duration_s": 15.747,
+    "frida_version": "17.31.0",
+    "agent_sha256": "58931c2b6a66412ed527e065feef925804bb6197b4276a28bab47b098a59debb",
+    "hooks_installed": 23,
+    "scenario": [
+      "am start -n owasp.mstg.uncrackable1/sg.vantagepoint.uncrackable1.MainActivity -f 0x18000000  # start app for attach",
+      "am start -n owasp.mstg.uncrackable1/sg.vantagepoint.uncrackable1.MainActivity -f 0x18000000  # relaunch activity under hooks"
+    ],
+    "started_at": "2026-12-07T15:00:52+00:00",
+    "finished_at": "2026-12-07T15:01:08+00:00",
+    "event_count": 5,
+    "events": [
+      {
+        "check": "root_detection",
+        "signal": "root_binary_paths",
+        "source": "java",
+        "hook": "File.exists",
+        "detail": "/product/bin/su -> false",
+        "stack": [
+          "at java.io.File.exists(Native Method)",
+          "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+          "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+          "at android.app.Activity.performCreate(Activity.java:9290)",
+          "at android.app.Activity.performCreate(Activity.java:9268)",
+          "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+          "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+          "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+        ],
+        "timestamp": 1796655652.731
+      },
+      {
+        "check": "root_detection",
+        "signal": "root_binary_paths",
+        "source": "java",
+        "hook": "File.exists",
+        "detail": "/apex/com.android.runtime/bin/su -> false",
+        "stack": [
+          "at java.io.File.exists(Native Method)",
+          "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+          "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+          "at android.app.Activity.performCreate(Activity.java:9290)",
+          "at android.app.Activity.performCreate(Activity.java:9268)",
+          "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+          "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+          "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+        ],
+        "timestamp": 1796655652.732
+      },
+      {
+        "check": "root_detection",
+        "signal": "root_binary_paths",
+        "source": "java",
+        "hook": "File.exists",
+        "detail": "/apex/com.android.art/bin/su -> false",
+        "stack": [
+          "at java.io.File.exists(Native Method)",
+          "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+          "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+          "at android.app.Activity.performCreate(Activity.java:9290)",
+          "at android.app.Activity.performCreate(Activity.java:9268)",
+          "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+          "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+          "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+        ],
+        "timestamp": 1796655652.733
+      },
+      {
+        "check": "root_detection",
+        "signal": "root_binary_paths",
+        "source": "java",
+        "hook": "File.exists",
+        "detail": "/apex/com.android.virt/bin/su -> false",
+        "stack": [
+          "at java.io.File.exists(Native Method)",
+          "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+          "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+          "at android.app.Activity.performCreate(Activity.java:9290)",
+          "at android.app.Activity.performCreate(Activity.java:9268)",
+          "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+          "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+          "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+        ],
+        "timestamp": 1796655652.733
+      },
+      {
+        "check": "root_detection",
+        "signal": "root_binary_paths",
+        "source": "java",
+        "hook": "File.exists",
+        "detail": "/system_ext/bin/su -> true",
+        "stack": [
+          "at java.io.File.exists(Native Method)",
+          "at sg.vantagepoint.a.c.a(Unknown Source:26)",
+          "at sg.vantagepoint.uncrackable1.MainActivity.onCreate(Unknown Source:0)",
+          "at android.app.Activity.performCreate(Activity.java:9290)",
+          "at android.app.Activity.performCreate(Activity.java:9268)",
+          "at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1543)",
+          "at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4503)",
+          "at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4723)"
+        ],
+        "timestamp": 1796655652.733
+      }
+    ],
+    "errors": [
+      "session detached: application-requested"
+    ]
+  },
+  "warnings": []
+}

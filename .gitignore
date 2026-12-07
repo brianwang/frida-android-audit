@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node dependencies used only to build the Frida agent bundle
+agent/node_modules/
+
+# Local audit output and pulled APKs
+out/
+*.apk
+!tests/fixtures/*.apk
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
